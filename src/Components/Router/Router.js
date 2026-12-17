@@ -1,5 +1,4 @@
 import React from 'react';
-import {Routes, BrowserRouter, Route} from 'react-router-dom'
 
 import NavBar from '../../Components/NavBar/NavBar';
 import Footer from '../../Components/Footer/Footer';
@@ -8,19 +7,16 @@ import WhatsappBoton from '../../Components/Utilidades/WhatsappBoton/WhatsappBot
 
 import './router.css';
 
+// El sitio es una sola página: no hace falta un router
 function Router() {
     return (
         <>
-        <BrowserRouter>
             <NavBar />
             <div className='body'>
-            <Routes>
-            <Route path='/' element={<Home />} />
-            </Routes>
+            <Home />
             <Footer />
             <WhatsappBoton />
             </div>
-            </BrowserRouter>
         </>
     );
 }

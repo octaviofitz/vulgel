@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
-import emailjs from '@emailjs/browser';
-import Swal from 'sweetalert2';
 
 import './contacto.css';
+
+// SweetAlert y EmailJS se cargan recién cuando alguien usa el formulario, no en cada visita
+const cargarHerramientas = () =>
+  Promise.all([import('sweetalert2'), import('@emailjs/browser')]).then(([swal, email]) => ({
+    Swal: swal.default,
+    emailjs: email.default,
+  }));
 
 // Campo del formulario con su etiqueta y su mensaje de error
 function Campo({ id, etiqueta, error, leyenda, multilinea, ...props }) {
@@ -84,7 +89,7 @@ function Contacto() {
     }
   };
 
-  const sendEmail = (e) => {
+  const sendEmail = async (e) => {
     e.preventDefault();
 
     // Validaciones requeridas
@@ -107,6 +112,9 @@ function Contacto() {
     setErrorMsg(msgInvalid);
     setLeyendaMsg(msgInvalid ? 'Ingrese un mensaje' : '');
 
+    const form = e.target;
+    const { Swal, emailjs } = await cargarHerramientas();
+
     if (nameInvalid || mailInvalid || telInvalid || msgInvalid) {
       Swal.fire({
         title: 'Error',
@@ -128,7 +136,7 @@ function Contacto() {
       .sendForm(
         'service_jskz02s',
         'template_naf8zcv',
-        e.target,
+        form,
         'UYGamSx02-dxkooxG'
       )
       .then((response) => {
@@ -139,7 +147,7 @@ function Contacto() {
           text: 'Gracias por contactarnos.',
           icon: 'success',
         }).then(() => {
-          e.target.reset();
+          form.reset();
           setName('');
           setMail('');
           setTelefono('');
@@ -171,7 +179,7 @@ function Contacto() {
       </div>
 
       <div className="containerBox">
-        <form noValidate autoComplete="off" id="formulario" onSubmit={sendEmail} className="box">
+        <form noValidate autoComplete="off" id="formulario" onSubmit={sendEmail} onFocus={cargarHerramientas} className="box">
           <Campo
             id="nombre"
             name="nombre"
